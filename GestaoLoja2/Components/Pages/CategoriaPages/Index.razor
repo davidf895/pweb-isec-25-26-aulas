@@ -1,0 +1,83 @@
+﻿@page "/categoria"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using GestaoLoja2.Components.Layout
+@* @layout LayoutAdmin *@
+@using GestaoLoja2.Entities
+@using GestaoLoja2.Data
+@* @implements IAsyncDisposable
+ *@@* @inject IDbContextFactory<GestaoLoja2.Data.ApplicationDbContext> DbFactory
+ *@@using Microsoft.AspNetCore.Authorization
+
+@using GestaoLoja2.services
+@inject CategoriaService categoriaService
+
+@* @attribute [Authorize(Roles = "Admin, Gestor")] *@
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="categoria/create">Create New</a>
+</p>
+
+
+<QuickGrid Class="table" Items="categorias.AsQueryable()">
+    <TemplateColumn Context="categorias" Title="Imagens">
+        
+        @if (categorias.Imagem is not null && categorias.Imagem.Length > 0)
+        {
+            <img src="@($"data:image/png;Base64,{Convert.ToBase64String(categorias.Imagem)}")"
+                 alt="@categorias.Nome" style="max-width:100px; max-height:100px;" />
+        }
+        else
+        {
+            <img src="Placeholder_view_vector.svg.png" alt="No image" style="max-width:100px; max-height:100px;" />
+        }
+    </TemplateColumn>
+    <PropertyColumn Property="categorias => categorias.Nome" />
+     <PropertyColumn Property="categorias => categorias.Ordem" />
+    <PropertyColumn Property="categorias => categorias.UrlImagem" /> 
+
+     <PropertyColumn Property="categorias => categorias.Imagem" />
+
+    
+    <TemplateColumn Context="categorias" Title="Opções">
+        <a href="@($"categoria/details?id={categorias.Id}")" class="btn btn-info btn-sm">
+            Detalhes
+        </a>
+        <AuthorizeView Roles="Admin">
+            <Authorized>
+                | <a href="@($"categoria/edit?id={categorias.Id}")" class="btn btn-warning btn-sm">
+                    Editar
+                </a> |
+
+                <a href="@($"categoria/delete?id={categorias.Id}")" class="btn btn-danger btn-sm">Apagar</a>
+            </Authorized>
+        </AuthorizeView>
+        <a href="@($"categoria/details?id={categorias.Id}")"><i class="bi bi-eye-fill"></i></a>
+        <AuthorizeView>
+            <Authorized>
+                | <a href="@($"categoria/edit?id={categorias.Id}")"><i class="bi bi-pencil-square"></i></a> |
+                <a href="@($"categoria/delete?id={categorias.Id}")"><i class="bi bi-trash-fill"></i></a>
+            </Authorized>
+        </AuthorizeView> 
+        
+        
+        
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+
+    IEnumerable<Categoria> categorias = Enumerable.Empty<Categoria>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        categorias= await categoriaService.GetCategorias();
+    }
+    
+    //public async ValueTask DisposeAsync() => await context.DisposeAsync();
+    //public async ValueTask DisposeAsync() => categorias = Enumerable
+} 

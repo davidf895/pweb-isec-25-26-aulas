@@ -1,0 +1,113 @@
+﻿@page "/admin/users"
+@using Microsoft.AspNetCore.Identity
+@using GestaoLoja2.Data
+
+@inject UserManager<ApplicationUser> UserManager
+@inject RoleManager<IdentityRole> RoleManager
+
+<h3>Gestão de Utilizadores</h3>
+
+
+@if(users==null)
+{
+    <p>A carregar utilizadores...</p>
+}
+else
+{
+    <div class="container text-center">
+        <div class="row bg-black text-white">
+            <div class="row">
+                <div class="col-2">
+                    Username
+                </div>
+                <div class="col-2">
+                    Nome
+                </div>
+                <div class="col-2">
+                    Apelido
+                </div>
+                <div class="col-1">
+                    NIF
+                </div>
+                <div class="col-5">
+                    Roles
+                </div>
+
+            </div>
+        </div>
+        
+            @foreach(var user in users)
+            {
+            <div class="row mt-5">
+                <div class="col-2">
+                    @user.UserName
+                </div>
+                <div class="col-2">
+                    @user.Nome
+                </div>
+                <div class="col-2">
+                    @user.Apelido
+                </div>
+                <div class="col-1">
+                    @user.NIF
+                </div>
+                <div class="col-5">
+                    @if (usersWithRoles.ContainsKey(user.Id))
+                    {
+                        foreach (var role in usersWithRoles[user.Id])
+                        {
+                            <span class="badge bg-info">@role</span>
+                            <input type="button" class="btn btn-danger btn-sm" @onclick="()=>RemoverRole(user.Id, role)" value="x"/>
+                        }
+                    }
+                    
+                    
+                </div>
+            </div>
+            }
+        
+    </div>
+}
+
+@code {
+    List<ApplicationUser>? users;
+
+    Dictionary<string, List<string>> usersWithRoles = new();
+
+    List<IdentityRole>? roles;
+    bool alt = false;
+
+    protected async Task RemoverRole(string userId, string role)
+    {
+        var user = await UserManager.FindByIdAsync(userId);
+        if (user == null)
+            return;
+
+        await UserManager.RemoveFromRoleAsync(user, role);
+
+        usersWithRoles[user.Id].Remove(role);
+        StateHasChanged();
+        //await CarregarDados();
+    }
+
+    protected async Task CarregarDados()
+    {
+        users = UserManager.Users.ToList();
+
+        foreach(var user in users)
+        {
+            var userRoles = await UserManager.GetRolesAsync(user);
+            usersWithRoles[user.Id] = userRoles.ToList();
+        }
+
+        roles = RoleManager.Roles.ToList();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        base.OnInitialized();
+
+        await CarregarDados();
+
+    }
+}

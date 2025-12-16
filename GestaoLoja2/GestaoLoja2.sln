@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36511.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GestaoLoja2", "GestaoLoja2.csproj", "{8094C6CA-C951-4839-8CA8-8A6A83CF6845}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GestaoLojaAPI", "..\GestaoLojaAPI\GestaoLojaAPI.csproj", "{2899EF9C-3B5E-4823-AECE-D1D226B03039}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8094C6CA-C951-4839-8CA8-8A6A83CF6845}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8094C6CA-C951-4839-8CA8-8A6A83CF6845}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8094C6CA-C951-4839-8CA8-8A6A83CF6845}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8094C6CA-C951-4839-8CA8-8A6A83CF6845}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2899EF9C-3B5E-4823-AECE-D1D226B03039}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2899EF9C-3B5E-4823-AECE-D1D226B03039}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2899EF9C-3B5E-4823-AECE-D1D226B03039}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2899EF9C-3B5E-4823-AECE-D1D226B03039}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {8E9AB7AF-0E67-4F03-824D-9A4FB305500F}
+	EndGlobalSection
+EndGlobal

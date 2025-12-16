@@ -1,0 +1,80 @@
+﻿@page "/produtos"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using GestaoLoja2.Entities
+@using GestaoLoja2.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<GestaoLoja2.Data.ApplicationDbContext> DbFactory
+@using Microsoft.AspNetCore.Authorization
+@* @attribute [Authorize] *@
+
+<PageTitle>Produtos</PageTitle>
+
+<h1>Lista de produtos</h1>
+
+<AuthorizeView Roles="Admin">
+    <Authorized>
+        <p>
+            <a href="produtos/create">Create New</a>
+        </p>
+    </Authorized>
+
+</AuthorizeView>
+
+
+<QuickGrid Class="table" Items="produtos">
+    @* <PropertyColumn Property="produto => produto.Imagem" /> *@
+    <TemplateColumn Context="produto" Title="Imagem">
+        @if (!string.IsNullOrEmpty(produto.UrlImage))
+        {
+            <img src="@produto.UrlImage" alt="No image" style="max-width:100px; max-height:100px;" />
+        }
+        else
+        {
+            <img src="Placeholder_view_vector.svg.png" alt="No image" style="max-width:100px; max-height:100px;" />
+        }
+    </TemplateColumn>
+    <PropertyColumn Property="produto => produto.Nome" />
+    @* <PropertyColumn Property="produto => produto.Detalhe" /> *@
+    
+    
+    <PropertyColumn Property="produto => produto.Preco" />
+@*     <PropertyColumn Property="produto => produto.Promocao" />
+    <PropertyColumn Property="produto => produto.MaisVendido" />
+    <PropertyColumn Property="produto => produto.EmStock" /> *@
+    <PropertyColumn Property="produto => produto.Disponivel" />
+@*     <PropertyColumn Property="produto => produto.Origem" /> *@
+    <PropertyColumn Property="@(produto => produto.categoria == null? "sem categoria": produto.categoria.Nome)" Title="Categoria" />
+
+    @* <PropertyColumn Property="@(produto => produto.modoentrega == null? "sem categoria": produto.modoentrega.Nome)"/> *@
+
+    <TemplateColumn Context="produto">
+        <a href="@($"produtos/details?id={produto.Id}")" class="btn btn-info btn-sm">
+            Detalhes
+        </a>
+        <AuthorizeView Roles="Admin">
+            <Authorized>
+                | <a href="@($"produtos/edit?id={produto.Id}")" class="btn btn-warning btn-sm">
+                    Editar
+                </a> |
+
+                <a href="@($"produtos/delete?id={produto.Id}")" class="btn btn-danger btn-sm">Apagar</a>
+            </Authorized>
+        </AuthorizeView>
+        
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    IQueryable<Produto> produtos = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+        produtos = context.Produtos.Include(p => p.categoria).Include(p => p.modoentrega).ToList().AsQueryable();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

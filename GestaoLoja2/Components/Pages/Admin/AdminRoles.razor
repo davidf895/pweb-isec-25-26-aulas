@@ -1,0 +1,97 @@
+﻿@page "/roles/"
+
+@using Microsoft.AspNetCore.Identity
+@using GestaoLoja2.Data
+
+@inject UserManager<ApplicationUser> UserManager
+@inject RoleManager<IdentityRole> RoleManager
+
+<h3>Gestão de Roles</h3>
+
+<h4>Lista</h4>
+@if (roles == null)
+{
+    <p>A carregar Roles</p>
+}
+else
+{
+    <div class="row">
+        @foreach(var role in roles)
+        {
+            <div class="col-8">
+                @role.Name
+            </div>
+            <div class="col-4">
+                <button>Editar</button>
+                <button>Apagar</button>
+            </div>
+        }
+    </div>
+    
+}
+
+<h4 class="mt-4">Nova Role</h4>
+
+<div class="card">
+    <div class="card-header">
+        Nova Role
+    </div>
+    <div class="card-body">
+
+        <div class="mb-3">
+            <label for="nomeDaRole" class="form-label">Nome</label>
+            <input type="text" class="form-control" id="nomeDaRole" @bind="newRole" placeholder="Escreva o nome da nova Role"/>
+        </div>
+
+        <div class="mb-3">
+            <input type="button" class="btn btn-info" @onclick="CriarRole" value="Criar"/>
+        </div>
+        <div class="mb-3">
+            @mensagem
+        </div>
+    </div>
+
+</div>
+
+@code {
+    string newRole = string.Empty;
+    string mensagem = string.Empty;
+    List<IdentityRole>? roles;
+
+    protected async Task CarregarDados()
+    {
+        roles = RoleManager.Roles.ToList();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        base.OnInitialized();
+
+        await CarregarDados();
+        
+    }
+
+    protected async Task CriarRole()
+    {
+        if(!string.IsNullOrWhiteSpace(newRole))
+        {
+            if(!await RoleManager.RoleExistsAsync(newRole))
+            {
+                var role = new IdentityRole(newRole);
+                await RoleManager.CreateAsync(role);
+
+                await CarregarDados();
+                mensagem = "Role criada com sucesso!";
+
+            }
+            else
+            {
+                mensagem = "Role já existe!";
+            }
+        }
+        else
+        {
+            mensagem = "Por favor, introduza algum texto!";
+        }
+    }
+}
