@@ -1,2 +1,28 @@
 *.zip
 wetransfer_*
+
+#Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+#Build Output
+bin/
+obj/
+*.cache
+*.dll
+*.exe
+
+#rider / vscode
+.idea/
+.vscode/
+
+#OS
+.DS_Store
+Thumbs.db
+
+ficha4si2/
+GestaoLoja/
+TP/

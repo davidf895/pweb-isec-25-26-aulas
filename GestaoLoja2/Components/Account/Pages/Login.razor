@@ -69,6 +69,7 @@
 
 @code {
     private string? errorMessage;
+    private bool isLoading;
 
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
@@ -90,31 +91,52 @@
 
     public async Task LoginUser()
     {
-        // This doesn't count login failures towards account lockout
-        // To enable password failures to trigger account lockout, set lockoutOnFailure: true
-        //var result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
-        var result = await autenticacaoService.Login(Input.Email, Input.Password);
+        isLoading = true;
+        errorMessage = null;
+        try
+        {
+            // This doesn't count login failures towards account lockout
+            // To enable password failures to trigger account lockout, set lockoutOnFailure: true
+            //var result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+            var result = await autenticacaoService.Login(Input.Email, Input.Password);
 
-        // if (result.Succeeded)
-        // {
-        //     Logger.LogInformation("User logged in.");
-        //     RedirectManager.RedirectTo(ReturnUrl);
-        // }
-        // else if (result.RequiresTwoFactor)
-        // {
-        //     RedirectManager.RedirectTo(
-        //         "Account/LoginWith2fa",
-        //         new() { ["returnUrl"] = ReturnUrl, ["rememberMe"] = Input.RememberMe });
-        // }
-        // else if (result.IsLockedOut)
-        // {
-        //     Logger.LogWarning("User account locked out.");
-        //     RedirectManager.RedirectTo("Account/Lockout");
-        // }
-        // else
-        // {
-        //     errorMessage = "Error: Invalid login attempt.";
-        // }
+            if (result.Success)
+            {
+                errorMessage = "Login efectuado com sucesso";
+                errorMessage = "->Vou querer fazer alguma coisa :)";
+                //login com sucesso - redirecionar para a página principal
+                //var redirectUrl = string.IsNullOrEmpty(ReturnUrl) ? "/" : ReturnUrl;
+            }
+            else
+            {
+                errorMessage = result.Message;
+            }
+            // if (result.Succeeded)
+            // {
+            //     Logger.LogInformation("User logged in.");
+            //     RedirectManager.RedirectTo(ReturnUrl);
+            // }
+            // else if (result.RequiresTwoFactor)
+            // {
+            //     RedirectManager.RedirectTo(
+            //         "Account/LoginWith2fa",
+            //         new() { ["returnUrl"] = ReturnUrl, ["rememberMe"] = Input.RememberMe });
+            // }
+            // else if (result.IsLockedOut)
+            // {
+            //     Logger.LogWarning("User account locked out.");
+            //     RedirectManager.RedirectTo("Account/Lockout");
+            // }
+            // else
+            // {
+            //     errorMessage = "Error: Invalid login attempt.";
+            // }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+
     }
 
     private sealed class InputModel

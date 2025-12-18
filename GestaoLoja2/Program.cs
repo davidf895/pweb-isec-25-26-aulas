@@ -47,10 +47,22 @@ builder.Services.AddIdentityCore<ApplicationUser>(options => options.SignIn.Requ
 
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
+//token storage service - armazena o token JWT em memoria
+
+//scoped -> uma instancia por utilizador/conexao
+builder.Services.AddScoped<TokenStorageService>();
+
+//transcient = nova instância para cada pedido HTTP
+builder.Services.AddTransient<JwtAuthenticationHandler>();
+
+//configurar httpclient "api" com:
+//1: BaseAdress - url da api
+//2: JwtAuthenticationHandler - Adiciona automaticamente o token JWT a todos os pedidos
 builder.Services.AddHttpClient("api", client =>
 {
     client.BaseAddress = new Uri("https://localhost:7108");
-});
+})
+    .AddHttpMessageHandler<JwtAuthenticationHandler>(); // <- handler que injeta o token
 
 builder.Services.AddScoped<CategoriaService>();
 builder.Services.AddScoped<AutenticacaoService>();

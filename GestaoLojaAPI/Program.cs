@@ -1,6 +1,7 @@
 using GestaoLojaAPI.Data;
 using GestaoLojaAPI.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -30,24 +31,34 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 {
     options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
     {
-        ValidateIssuer = true,
-        ValidateAudience = true,
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
-        ValidAudience = builder.Configuration["JWT:Audience"],
-        ValidIssuer = builder.Configuration["JWT:Issuer"],
+        ValidateIssuer = true,  //validar quem emitiu o token
+        ValidateAudience = true,    //validar para quem é o token
+        ValidateLifetime = true,    //validar se o token não expirou
+        ValidateIssuerSigningKey = true,    //validar assinatura do token
+        ValidAudience = builder.Configuration["JWT:Audience"], //blazor app
+        ValidIssuer = builder.Configuration["JWT:Issuer"], //esta app
         IssuerSigningKey =
                         new SymmetricSecurityKey(Encoding.UTF8.GetBytes(
                             builder.Configuration["JWT:Key"]))
     };
 });
 
+//asp.net core identity para gestão de utillizadores (registo, login, roles, etc)
+/*builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+    .AddEntityFrameworkStores<ApplicationDbContext>(); // usar entity framework
+    .AddDefaultTokenProviders()
+    .AddApiEndpoints(); //tokens para username e email*/
 
 //registar  serviços adicionais - autorizaçao e endpoints da api identity
 builder.Services.AddAuthorization();
 
 builder.Services.AddIdentityApiEndpoints<ApplicationUser>()
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddSignInManager()
+    .AddDefaultTokenProviders();
+    //.AddRoles<IdentityRole>();*/
+
 
 var app = builder.Build();
 
@@ -61,6 +72,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("AllowBlazorApp");
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 

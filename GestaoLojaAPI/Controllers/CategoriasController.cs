@@ -43,7 +43,9 @@ namespace GestaoLojaAPI.Controllers
 
         //[Authorize] // a nivel deste get
         // GET: api/Categorias
+
         [HttpGet]
+        [Authorize]
         public async Task<ActionResult<IEnumerable<Categoria>>> GetCategorias()
         {
             return await _context.Categorias.ToListAsync();
